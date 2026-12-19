@@ -1,0 +1,24 @@
+MYUZIFY — Day 1 Progress (December 19, 2026)
+
+1. Project Setup & Architecture
+- Set up two separate Django projects inside D:\My documents\MYUZIFY:
+  - backend/ (Django REST Framework API on port 8000)
+  - frontend/ (Django BFF client on port 8001 using Python requests)
+- Connected both projects through a shared virtual environment (venv).
+
+2. Database Setup (PostgreSQL 18)
+- Connected the backend to PostgreSQL database: myuzify_db.
+- Fixed the database password mismatch in settings.py.
+- Connected VS Code (SQLTools and Database Client) to inspect the accounts_user table directly.
+
+3. Authentication & Slice 1 Completed
+- Built and tested User Registration, Login (with JWT), Forgot/New Password (single screen), and Profile Update.
+- Fixed login 401 error: found that passwords were saved as plain text in accounts_user and updated them to use Django password hashing (create_user / set_password).
+- Added clean error formatting in the frontend (_format_api_error) so users see readable messages instead of raw JSON.
+- Verified end-to-end flow: users can register, log in, update their profile picture, and persist data in PostgreSQL.
+
+4. Next Steps (Day 2)
+- Update the dashboard CSS to a true black background with royal blue accents (replacing any green colors, and keeping out any Albums section).
+- Fix the JWT SECRET_KEY length warning in settings.py.
+- Push the project to GitHub with a clean .gitignore (excluding venv/, media/, and runtime_snapshot.json).
+- Start Slice 2: real music/track models, APIs, search, and playlists.

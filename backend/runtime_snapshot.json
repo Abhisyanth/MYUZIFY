@@ -1,0 +1,13 @@
+{
+  "service": "MYUZIFY-backend-drf",
+  "port": 8000,
+  "database_engine": "django.db.backends.postgresql",
+  "auth_model": "accounts.User",
+  "endpoints": [
+    "POST /api/auth/register/",
+    "POST /api/auth/login/",
+    "POST /api/auth/refresh/",
+    "POST /api/auth/forgot-password/",
+    "GET|PATCH /api/auth/profile/"
+  ]
+}

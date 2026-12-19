@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MYUZIFY — Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #080C14; color: #fff; font-family: system-ui, sans-serif; display: grid; grid-template-columns: 240px 1fr; grid-template-rows: 1fr 76px; height: 100vh; }
+    aside { background: #05080F; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid #111A2B; }
+    .nav a { display: block; color: #94A3B8; text-decoration: none; padding: 10px 12px; border-radius: 8px; margin-bottom: 4px; }
+    .nav a.active { background: #1E56A0; color: #fff; }
+    .profile-btn { display: flex; align-items: center; gap: 10px; width: 100%; background: #111A2B; border: 1px solid #1E56A0; color: #fff; padding: 10px; border-radius: 10px; cursor: pointer; text-align: left; }
+    .profile-btn img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #1E56A0; }
+    main { padding: 24px; overflow-y: auto; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; margin-top: 16px; }
+    .card { background: #111A2B; padding: 16px; border-radius: 12px; border: 1px solid rgba(30, 86, 160, 0.35); }
+    footer { grid-column: 1 / -1; background: #05080F; border-top: 1px solid #111A2B; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; }
+    dialog { background: #111A2B; color: #fff; border: 1px solid #1E56A0; border-radius: 12px; padding: 20px; width: 340px; }
+    dialog input, dialog button { width: 100%; margin-top: 10px; padding: 9px; border-radius: 8px; }
+    dialog button.primary { background: #1E56A0; color: #fff; border: none; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <aside>
+    <div>
+      <h2 style="margin:0 0 18px; color:#60a5fa;">MYUZIFY</h2>
+      <div class="nav">
+        <a class="active" href="#">Home</a>
+        <a href="#">Search</a>
+        <a href="#">Your Library</a>
+        <a href="#">Liked Songs</a>
+        <a href="#">Playlists</a>
+        <a href="#">Artists</a>
+      </div>
+    </div>
+    <div>
+      <button type="button" class="profile-btn" onclick="document.getElementById('profileModal').showModal()">
+        {% if profile.profile_pic %}
+          <img src="{{ profile.profile_pic }}" alt="{{ profile.username }}" />
+        {% else %}
+          <img src="" alt="" />
+        {% endif %}
+        <span>{{ profile.username }}</span>
+      </button>
+      <a href="{% url 'logout' %}" style="display:block; margin-top:8px; color:#94A3B8; font-size:13px; text-decoration:none;">Logout</a>
+    </div>
+  </aside>
+
+  <main>
+    <h1>Welcome back, {{ profile.username }}</h1>
+    {% if message %}<p style="color:#60a5fa;">{{ message }}</p>{% endif %}
+    {% if error %}<p style="color:#f87171;">{{ error }}</p>{% endif %}
+    <h3>Trending Now</h3>
+    <div class="grid">
+      <div class="card"><strong>Neon Horizons</strong><br><span style="color:#94A3B8;">VORA</span></div>
+      <div class="card"><strong>Midnight Drive</strong><br><span style="color:#94A3B8;">Synthwave Collective</span></div>
+      <div class="card"><strong>Soul Reflection</strong><br><span style="color:#94A3B8;">Maya Lin</span></div>
+    </div>
+  </main>
+
+  <footer>
+    <span>MYUZIFY Player Ready</span>
+    <span style="color:#94A3B8;">PostgreSQL + DRF Slice 1</span>
+  </footer>
+
+  <dialog id="profileModal">
+    <h3 style="margin-top:0;">Update Profile</h3>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_profile" />
+      <input type="text" name="username" value="{{ profile.username }}" required />
+      <input type="file" name="profile_pic" accept="image/*" />
+      <button type="submit" class="primary">Save Changes</button>
+      <button type="button" onclick="document.getElementById('profileModal').close()">Cancel</button>
+    </form>
+  </dialog>
+</body>
+</html>

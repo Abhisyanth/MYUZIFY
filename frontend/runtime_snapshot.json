@@ -1,0 +1,12 @@
+{
+  "service": "MYUZIFY-frontend-bff",
+  "port": 8001,
+  "backend_api_base": "http://127.0.0.1:8000/api/auth",
+  "theme": {
+    "background": "#080C14",
+    "sidebar_player": "#05080F",
+    "surface": "#111A2B",
+    "accent": "#1E56A0"
+  },
+  "album_feature_enabled": false
+}
