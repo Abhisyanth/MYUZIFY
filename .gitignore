@@ -1,0 +1,9 @@
+.env
+backend/.env
+venv/
+media/
+runtime_snapshot.json
+db.sqlite3
+frontend/db.sqlite3
+__pycache__/
+*.py[cod]
