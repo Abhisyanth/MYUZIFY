@@ -4,27 +4,65 @@
   <meta charset="UTF-8" />
   <title>MYUZIFY — Auth</title>
   <style>
-    body { margin: 0; background: #080C14; color: #fff; font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; }
-    .card { width: 380px; background: #111A2B; border: 1px solid #1E56A0; border-radius: 12px; padding: 24px; }
+    :root {
+      --bg-true-black: #000000;
+      --bg-surface: #0a0c10;
+      --bg-card: #0e131f;
+      --royal-blue: #1d4ed8;
+      --royal-blue-bright: #3b82f6;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-true-black);
+      color: var(--text-main);
+      font-family: system-ui, sans-serif;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      width: 380px;
+      background: var(--bg-card);
+      border: 1px solid var(--royal-blue);
+      border-radius: 12px;
+      padding: 24px;
+    }
     .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
-    .tabs a { flex: 1; text-align: center; padding: 8px; border-radius: 8px; color: #94A3B8; text-decoration: none; background: #05080F; }
-    .tabs a.active { background: #1E56A0; color: #fff; }
-    input, button { width: 100%; box-sizing: border-box; margin-top: 10px; padding: 10px; border-radius: 8px; border: 1px solid #1E56A0; }
-    input { background: #05080F; color: #fff; }
-    button { background: #1E56A0; color: #fff; font-weight: 600; cursor: pointer; }
-    .err { color: #f87171; font-size: 13px; }
-    .ok { color: #60a5fa; font-size: 13px; }
+    .tabs a {
+      flex: 1;
+      text-align: center;
+      padding: 8px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      text-decoration: none;
+      background: var(--bg-surface);
+    }
+    .tabs a.active { background: var(--royal-blue); color: var(--text-main); }
+    input, button {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--royal-blue);
+    }
+    input { background: var(--bg-true-black); color: var(--text-main); }
+    button { background: var(--royal-blue); color: var(--text-main); font-weight: 600; cursor: pointer; }
+    .ok { color: var(--royal-blue-bright); font-size: 13px; }
     .alert-error {
-  margin: 12px 0 16px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: rgba(220, 38, 38, 0.14);
-  border: 1px solid rgba(248, 113, 113, 0.45);
-  color: #fca5a5;
-  font-size: 0.9rem;
-  line-height: 1.45;
-  text-align: left;
-}
+      margin: 12px 0 16px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(220, 38, 38, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      text-align: left;
+    }
   </style>
 </head>
 <body>

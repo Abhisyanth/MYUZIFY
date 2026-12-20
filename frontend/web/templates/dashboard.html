@@ -4,29 +4,212 @@
   <meta charset="UTF-8" />
   <title>MYUZIFY — Dashboard</title>
   <style>
+    :root {
+      --bg-true-black: #000000;
+      --bg-surface: #07090d;
+      --bg-card: #0c111c;
+      --border-subtle: #151c2c;
+      --royal-blue: #12085b;
+      --royal-glow: rgba(29, 78, 216, 0.34);
+      --text-white: #ffffff;
+      --text-muted: #a1a8b3;
+    }
+
     * { box-sizing: border-box; }
-    body { margin: 0; background: #080C14; color: #fff; font-family: system-ui, sans-serif; display: grid; grid-template-columns: 240px 1fr; grid-template-rows: 1fr 76px; height: 100vh; }
-    aside { background: #05080F; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid #111A2B; }
-    .nav a { display: block; color: #94A3B8; text-decoration: none; padding: 10px 12px; border-radius: 8px; margin-bottom: 4px; }
-    .nav a.active { background: #1E56A0; color: #fff; }
-    .profile-btn { display: flex; align-items: center; gap: 10px; width: 100%; background: #111A2B; border: 1px solid #1E56A0; color: #fff; padding: 10px; border-radius: 10px; cursor: pointer; text-align: left; }
-    .profile-btn img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #1E56A0; }
-    main { padding: 24px; overflow-y: auto; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; margin-top: 16px; }
-    .card { background: #111A2B; padding: 16px; border-radius: 12px; border: 1px solid rgba(30, 86, 160, 0.35); }
-    footer { grid-column: 1 / -1; background: #05080F; border-top: 1px solid #111A2B; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; }
-    dialog { background: #111A2B; color: #fff; border: 1px solid #1E56A0; border-radius: 12px; padding: 20px; width: 340px; }
-    dialog input, dialog button { width: 100%; margin-top: 10px; padding: 9px; border-radius: 8px; }
-    dialog button.primary { background: #1E56A0; color: #fff; border: none; cursor: pointer; }
+    body {
+      margin: 0;
+      background: var(--bg-true-black);
+      color: var(--text-white);
+      font-family: system-ui, sans-serif;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      grid-template-rows: 1fr 76px;
+      height: 100vh;
+    }
+
+    aside {
+      background: var(--bg-surface);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .brand {
+      margin: 0 0 18px;
+      color: var(--text-white);
+      font-size: 22px;
+      letter-spacing: 0.04em;
+    }
+
+    .nav a {
+      display: block;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+    }
+    .nav a:hover { background: var(--bg-card); color: var(--text-white); }
+    .nav a.active { background: var(--royal-blue); color: var(--text-white); }
+
+    .profile-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--royal-blue);
+      color: var(--text-white);
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .profile-btn img,
+    .avatar-fallback {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--royal-blue);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .logout-link {
+      display: block;
+      margin-top: 8px;
+      color: var(--text-muted);
+      font-size: 13px;
+      text-decoration: none;
+    }
+    .logout-link:hover { color: var(--text-white); }
+
+    main {
+      padding: 0;
+      overflow-y: auto;
+      background: var(--bg-true-black);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px;
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-arrows { display: flex; gap: 6px; }
+    .nav-arrows button {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-white);
+      cursor: pointer;
+    }
+
+    .search-box {
+      flex: 1;
+      max-width: 460px;
+      display: flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid rgba(29, 78, 216, 0.45);
+      border-radius: 999px;
+      padding: 0 14px;
+    }
+    .search-box input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text-white);
+      padding: 9px 6px;
+      font-size: 14px;
+    }
+    .search-box input::placeholder { color: var(--text-muted); }
+
+    .hero-band {
+      padding: 24px 24px 28px;
+      background: linear-gradient(
+        180deg,
+        var(--royal-glow) 0%,
+        rgba(14, 34, 88, 0.2) 52%,
+        var(--bg-true-black) 100%
+      );
+    }
+
+    .hero-band h1 { margin: 0 0 18px; color: var(--text-white); }
+    .hero-band h3 { margin: 0; color: var(--text-white); }
+    .msg-ok { color: var(--text-white); }
+    .msg-err { color: #fca5a5; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .card {
+      background: rgba(12, 17, 28, 0.92);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+    .card span { color: var(--text-muted); }
+
+    footer {
+      grid-column: 1 / -1;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      color: var(--text-white);
+    }
+    footer span:last-child { color: var(--text-muted); }
+
+    dialog {
+      background: var(--bg-card);
+      color: var(--text-white);
+      border: 1px solid var(--royal-blue);
+      border-radius: 12px;
+      padding: 20px;
+      width: 340px;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.8); }
+    dialog h3 { margin-top: 0; }
+    dialog input, dialog button {
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid var(--royal-blue);
+      background: var(--bg-true-black);
+      color: var(--text-white);
+    }
+    dialog button { cursor: pointer; }
+    dialog button.primary { background: var(--royal-blue); border: none; font-weight: 600; }
   </style>
 </head>
 <body>
   <aside>
     <div>
-      <h2 style="margin:0 0 18px; color:#60a5fa;">MYUZIFY</h2>
+      <h2 class="brand">MYUZIFY</h2>
       <div class="nav">
         <a class="active" href="#">Home</a>
-        <a href="#">Search</a>
+        <a href="#searchInput">Search</a>
         <a href="#">Your Library</a>
         <a href="#">Liked Songs</a>
         <a href="#">Playlists</a>
@@ -38,33 +221,45 @@
         {% if profile.profile_pic %}
           <img src="{{ profile.profile_pic }}" alt="{{ profile.username }}" />
         {% else %}
-          <img src="" alt="" />
+          <span class="avatar-fallback">{{ profile.username|slice:":1"|upper }}</span>
         {% endif %}
         <span>{{ profile.username }}</span>
       </button>
-      <a href="{% url 'logout' %}" style="display:block; margin-top:8px; color:#94A3B8; font-size:13px; text-decoration:none;">Logout</a>
+      <a class="logout-link" href="{% url 'logout' %}">Logout</a>
     </div>
   </aside>
 
   <main>
-    <h1>Welcome back, {{ profile.username }}</h1>
-    {% if message %}<p style="color:#60a5fa;">{{ message }}</p>{% endif %}
-    {% if error %}<p style="color:#f87171;">{{ error }}</p>{% endif %}
-    <h3>Trending Now</h3>
-    <div class="grid">
-      <div class="card"><strong>Neon Horizons</strong><br><span style="color:#94A3B8;">VORA</span></div>
-      <div class="card"><strong>Midnight Drive</strong><br><span style="color:#94A3B8;">Synthwave Collective</span></div>
-      <div class="card"><strong>Soul Reflection</strong><br><span style="color:#94A3B8;">Maya Lin</span></div>
+    <div class="topbar">
+      <div class="nav-arrows">
+        <button type="button" onclick="history.back()" aria-label="Back">&lt;</button>
+        <button type="button" onclick="history.forward()" aria-label="Forward">&gt;</button>
+      </div>
+      <form class="search-box" action="#" method="get" onsubmit="return false;">
+        <input id="searchInput" type="search" placeholder="Search artists, songs..." autocomplete="off" />
+      </form>
     </div>
+
+    <section class="hero-band">
+      <h1>Welcome back, {{ profile.username }}</h1>
+      {% if message %}<p class="msg-ok">{{ message }}</p>{% endif %}
+      {% if error %}<p class="msg-err">{{ error }}</p>{% endif %}
+      <h3>Trending Now</h3>
+      <div class="grid">
+        <div class="card"><strong>Neon Horizons</strong><br><span>VORA</span></div>
+        <div class="card"><strong>Midnight Drive</strong><br><span>Synthwave Collective</span></div>
+        <div class="card"><strong>Soul Reflection</strong><br><span>Maya Lin</span></div>
+      </div>
+    </section>
   </main>
 
   <footer>
     <span>MYUZIFY Player Ready</span>
-    <span style="color:#94A3B8;">PostgreSQL + DRF Slice 1</span>
+    <span>PostgreSQL + DRF Slice 1</span>
   </footer>
 
   <dialog id="profileModal">
-    <h3 style="margin-top:0;">Update Profile</h3>
+    <h3>Update Profile</h3>
     <form method="post" enctype="multipart/form-data">
       {% csrf_token %}
       <input type="hidden" name="action" value="update_profile" />
