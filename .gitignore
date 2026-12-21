@@ -7,3 +7,5 @@ db.sqlite3
 frontend/db.sqlite3
 __pycache__/
 *.py[cod]
+.vscode/
+frontend/.vscode/
