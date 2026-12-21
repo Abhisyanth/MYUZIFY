@@ -2,57 +2,73 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>MYUZIFY — Dashboard</title>
+  <title>MYUZIFY — Home</title>
   <style>
     :root {
-      --bg-true-black: #000000;
+      --bg-black: #000000;
       --bg-surface: #07090d;
       --bg-card: #0c111c;
-      --border-subtle: #151c2c;
-      --royal-blue: #12085b;
-      --royal-glow: rgba(29, 78, 216, 0.34);
-      --text-white: #ffffff;
-      --text-muted: #a1a8b3;
+      --border: #151c2c;
+      --royal: #12085b;
+      --royal-bright: #2563eb;
+      --glow: rgba(29, 78, 216, 0.34);
+      --text: #ffffff;
+      --muted: #a1a8b3;
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: var(--bg-true-black);
-      color: var(--text-white);
+      background: var(--bg-black);
+      color: var(--text);
       font-family: system-ui, sans-serif;
       display: grid;
       grid-template-columns: 240px 1fr;
-      grid-template-rows: 1fr 76px;
+      grid-template-rows: 1fr 84px;
       height: 100vh;
     }
 
     aside {
       background: var(--bg-surface);
+      border-right: 1px solid var(--border);
       padding: 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      border-right: 1px solid var(--border-subtle);
+      overflow-y: auto;
     }
 
-    .brand {
-      margin: 0 0 18px;
-      color: var(--text-white);
-      font-size: 22px;
-      letter-spacing: 0.04em;
-    }
-
+    .brand { margin: 0 0 16px; font-size: 22px; letter-spacing: 0.04em; }
     .nav a {
       display: block;
-      color: var(--text-muted);
+      color: var(--muted);
       text-decoration: none;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 8px;
       margin-bottom: 4px;
     }
-    .nav a:hover { background: var(--bg-card); color: var(--text-white); }
-    .nav a.active { background: var(--royal-blue); color: var(--text-white); }
+    .nav a:hover { background: var(--bg-card); color: var(--text); }
+    .nav a.active { background: var(--royal); color: var(--text); }
+
+    .sidebar-label {
+      margin: 16px 4px 8px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .mini-pl {
+      display: block;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mini-pl:hover { background: var(--bg-card); color: var(--text); }
 
     .profile-btn {
       display: flex;
@@ -60,147 +76,111 @@
       gap: 10px;
       width: 100%;
       background: var(--bg-card);
-      border: 1px solid var(--royal-blue);
-      color: var(--text-white);
+      border: 1px solid var(--royal);
+      color: var(--text);
       padding: 10px;
       border-radius: 10px;
       cursor: pointer;
       text-align: left;
     }
-    .profile-btn img,
-    .avatar-fallback {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: var(--royal-blue);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      flex-shrink: 0;
+    .profile-btn img, .avatar-fallback {
+      width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
+      background: var(--royal); display: grid; place-items: center; font-weight: 700;
     }
-    .logout-link {
-      display: block;
-      margin-top: 8px;
-      color: var(--text-muted);
-      font-size: 13px;
-      text-decoration: none;
-    }
-    .logout-link:hover { color: var(--text-white); }
+    .logout-link { display: block; margin-top: 8px; color: var(--muted); font-size: 13px; text-decoration: none; }
 
-    main {
-      padding: 0;
-      overflow-y: auto;
-      background: var(--bg-true-black);
-    }
-
+    main { overflow-y: auto; }
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 24px;
-      background: rgba(0, 0, 0, 0.86);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border-subtle);
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 24px;
+      background: rgba(0, 0, 0, 0.88);
+      border-bottom: 1px solid var(--border);
     }
-
-    .nav-arrows { display: flex; gap: 6px; }
-    .nav-arrows button {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-card);
-      color: var(--text-white);
-      cursor: pointer;
+    .arrows button {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text); cursor: pointer;
     }
-
-    .search-box {
-      flex: 1;
-      max-width: 460px;
-      display: flex;
-      align-items: center;
-      background: var(--bg-card);
-      border: 1px solid rgba(29, 78, 216, 0.45);
-      border-radius: 999px;
-      padding: 0 14px;
+    .search-form {
+      flex: 1; max-width: 520px; display: flex; gap: 8px; align-items: center;
+      background: var(--bg-card); border: 1px solid rgba(59, 130, 246, 0.4);
+      border-radius: 999px; padding: 4px 8px 4px 14px;
     }
-    .search-box input {
-      width: 100%;
-      border: none;
-      outline: none;
-      background: transparent;
-      color: var(--text-white);
-      padding: 9px 6px;
-      font-size: 14px;
+    .search-form input {
+      flex: 1; border: none; outline: none; background: transparent; color: var(--text); font-size: 14px;
     }
-    .search-box input::placeholder { color: var(--text-muted); }
-
-    .hero-band {
-      padding: 24px 24px 28px;
-      background: linear-gradient(
-        180deg,
-        var(--royal-glow) 0%,
-        rgba(14, 34, 88, 0.2) 52%,
-        var(--bg-true-black) 100%
-      );
+    .search-form button, .clear-btn {
+      border: none; border-radius: 999px; padding: 6px 12px; font-size: 13px;
+      cursor: pointer; text-decoration: none;
     }
+    .search-form button { background: var(--royal-bright); color: var(--text); font-weight: 600; }
+    .clear-btn { background: var(--bg-surface); color: var(--muted); }
 
-    .hero-band h1 { margin: 0 0 18px; color: var(--text-white); }
-    .hero-band h3 { margin: 0; color: var(--text-white); }
-    .msg-ok { color: var(--text-white); }
-    .msg-err { color: #fca5a5; }
+    .hero {
+      padding: 24px;
+      background: linear-gradient(180deg, var(--glow) 0%, rgba(14, 34, 88, 0.18) 45%, var(--bg-black) 100%);
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    h2 { margin: 24px 0 12px; font-size: 18px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .ok { color: #86efac; }
+    .err { color: #fca5a5; }
 
-    .grid {
+    .card-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 16px;
-      margin-top: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 14px;
     }
     .card {
-      background: rgba(12, 17, 28, 0.92);
-      padding: 16px;
+      background: var(--bg-card);
+      border: 1px solid rgba(59, 130, 246, 0.3);
       border-radius: 12px;
-      border: 1px solid rgba(59, 130, 246, 0.35);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .card span { color: var(--text-muted); }
+    .cover {
+      width: 100%; aspect-ratio: 16 / 10; object-fit: cover;
+      border-radius: 8px; background: var(--bg-surface);
+    }
+    .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .strip-item {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 12px; color: var(--text); text-decoration: none; font-size: 14px;
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+
+    .row-actions { display: flex; gap: 6px; align-items: center; }
+    .btn {
+      border: 1px solid rgba(59, 130, 246, 0.45); background: var(--bg-surface); color: var(--text);
+      padding: 6px 10px; border-radius: 7px; font-size: 12px; cursor: pointer; text-decoration: none;
+    }
+    .btn.primary { background: var(--royal-bright); border-color: transparent; font-weight: 600; }
+    .btn.liked { border-color: #60a5fa; color: #93c5fd; }
 
     footer {
       grid-column: 1 / -1;
       background: var(--bg-surface);
-      border-top: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
       padding: 0 24px;
-      color: var(--text-white);
     }
-    footer span:last-child { color: var(--text-muted); }
+    footer audio { flex: 1; max-width: 520px; height: 34px; }
 
     dialog {
-      background: var(--bg-card);
-      color: var(--text-white);
-      border: 1px solid var(--royal-blue);
-      border-radius: 12px;
-      padding: 20px;
-      width: 340px;
+      background: var(--bg-card); color: var(--text); border: 1px solid var(--royal);
+      border-radius: 12px; padding: 20px; width: 340px;
     }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.8); }
-    dialog h3 { margin-top: 0; }
     dialog input, dialog button {
-      width: 100%;
-      margin-top: 10px;
-      padding: 9px;
-      border-radius: 8px;
-      border: 1px solid var(--royal-blue);
-      background: var(--bg-true-black);
-      color: var(--text-white);
+      width: 100%; margin-top: 10px; padding: 9px; border-radius: 8px;
+      border: 1px solid var(--royal); background: var(--bg-black); color: var(--text);
     }
-    dialog button { cursor: pointer; }
-    dialog button.primary { background: var(--royal-blue); border: none; font-weight: 600; }
+    dialog button.primary { background: var(--royal); border: none; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -208,14 +188,20 @@
     <div>
       <h2 class="brand">MYUZIFY</h2>
       <div class="nav">
-        <a class="active" href="#">Home</a>
+        <a class="active" href="{% url 'dashboard' %}">Home</a>
         <a href="#searchInput">Search</a>
-        <a href="#">Your Library</a>
-        <a href="#">Liked Songs</a>
-        <a href="#">Playlists</a>
-        <a href="#">Artists</a>
+        <a href="{% url 'liked_songs' %}">Liked Songs</a>
+        <a href="{% url 'playlists' %}">Playlists</a>
       </div>
+
+      <div class="sidebar-label">Playlists</div>
+      {% for pl in playlists %}
+        <a class="mini-pl" href="{% url 'playlist_detail' pl.id %}">{{ pl.name }}</a>
+      {% empty %}
+        <span class="muted">No playlists yet</span>
+      {% endfor %}
     </div>
+
     <div>
       <button type="button" class="profile-btn" onclick="document.getElementById('profileModal').showModal()">
         {% if profile.profile_pic %}
@@ -231,31 +217,109 @@
 
   <main>
     <div class="topbar">
-      <div class="nav-arrows">
+      <div class="arrows">
         <button type="button" onclick="history.back()" aria-label="Back">&lt;</button>
         <button type="button" onclick="history.forward()" aria-label="Forward">&gt;</button>
       </div>
-      <form class="search-box" action="#" method="get" onsubmit="return false;">
-        <input id="searchInput" type="search" placeholder="Search artists, songs..." autocomplete="off" />
+      <form class="search-form" action="{% url 'dashboard' %}" method="get">
+        <input id="searchInput" type="search" name="q" value="{{ q|default:'' }}" placeholder="Search tracks, artists, playlists..." />
+        <button type="submit">Search</button>
+        {% if q %}<a class="clear-btn" href="{% url 'dashboard' %}">Clear</a>{% endif %}
       </form>
     </div>
 
-    <section class="hero-band">
+    <section class="hero">
       <h1>Welcome back, {{ profile.username }}</h1>
-      {% if message %}<p class="msg-ok">{{ message }}</p>{% endif %}
-      {% if error %}<p class="msg-err">{{ error }}</p>{% endif %}
-      <h3>Trending Now</h3>
-      <div class="grid">
-        <div class="card"><strong>Neon Horizons</strong><br><span>VORA</span></div>
-        <div class="card"><strong>Midnight Drive</strong><br><span>Synthwave Collective</span></div>
-        <div class="card"><strong>Soul Reflection</strong><br><span>Maya Lin</span></div>
-      </div>
+      {% if message %}<p class="ok">{{ message }}</p>{% endif %}
+      {% if error %}<p class="err">{{ error }}</p>{% endif %}
+
+      <h2>{% if q %}Results for "{{ q }}"{% else %}Trending Now{% endif %}</h2>
+      {% if tracks %}
+        <div class="card-grid">
+          {% for track in tracks|slice:":5" %}
+            <article class="card">
+              {% if track.cover_url %}<img class="cover" src="{{ track.cover_url }}" alt="{{ track.title }}" />{% endif %}
+              <strong>{{ track.title }}</strong>
+              <span class="muted">{{ track.artist_name|default:"Unknown Artist" }}</span>
+              <div class="row-actions">
+                <form method="post" action="{% url 'play_track' track.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn primary">Play</button>
+                </form>
+                <form method="post" action="{% url 'toggle_like' track.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn {% if track.is_liked %}liked{% endif %}">
+                    {% if track.is_liked %}Liked{% else %}Like{% endif %}
+                  </button>
+                </form>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        {% if playlists %}
+          <h2>Your Playlists</h2>
+          <div class="strip">
+            {% for pl in playlists|slice:":4" %}
+              <a class="strip-item" href="{% url 'playlist_detail' pl.id %}">
+                <strong>{{ pl.name }}</strong>
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <h2>All Tracks</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Title</th>
+              <th>Artist</th>
+              <th>Plays</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for track in tracks %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td><strong>{{ track.title }}</strong></td>
+                <td class="muted">{{ track.artist_name|default:"Unknown Artist" }}</td>
+                <td class="muted">{{ track.play_count|default:0 }}</td>
+                <td class="row-actions">
+                  <form method="post" action="{% url 'play_track' track.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn primary">Play</button>
+                  </form>
+                  <form method="post" action="{% url 'toggle_like' track.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn {% if track.is_liked %}liked{% endif %}">
+                      {% if track.is_liked %}Liked{% else %}Like{% endif %}
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted">No tracks loaded yet.</p>
+      {% endif %}
     </section>
   </main>
 
   <footer>
-    <span>MYUZIFY Player Ready</span>
-    <span>PostgreSQL + DRF Slice 1</span>
+    {% if now_playing %}
+      <div>
+        <strong>{{ now_playing.title }}</strong>
+        <div class="muted">{{ now_playing.artist_name|default:"Unknown Artist" }}</div>
+      </div>
+      <audio controls autoplay src="{{ now_playing.audio_url|default:'' }}"></audio>
+      <span class="muted">Plays: {{ now_playing.play_count|default:0 }}</span>
+    {% else %}
+      <span>MYUZIFY Player Ready</span>
+      <span class="muted">Select a track to play</span>
+    {% endif %}
   </footer>
 
   <dialog id="profileModal">

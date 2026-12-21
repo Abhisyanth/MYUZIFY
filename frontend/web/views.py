@@ -1,122 +1,14 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import redirect, render
 import requests
 
-API_BASE = "http://127.0.0.1:8000/api/auth"
+AUTH_API_BASE = "http://127.0.0.1:8000/api/auth"
+MUSIC_API_BASE = "http://127.0.0.1:8000/api/music"
 
-# Create your views here.
+
 def _auth_headers(request):
     token = request.session.get("access_token")
-    return {"Authorization":f"Bearer {token}"} if token else {}
+    return {"Authorization": f"Bearer {token}"} if token else {}
 
-def auth_view(request):
-    mode = request.GET.get("mode", "login")
-    error = None
-    message = None
-
-    if request.method == 'POST':
-        action = request.POST.get("action")
-
-        if action == "register":
-            files = {}
-            if request.FILES.get("profile_pic"):
-                f = request.FILES["profile_pic"]
-                files["profile_pic"] = (f.name, f.read(), f.content_type)
-
-                data = {
-                    "username": request.POST.get("username", ""),
-                    "email": request.POST.get("email", ""),
-                    "password": request.POST.get("password", "")
-                }
-
-                resp = requests.post(f"{API_BASE}/register/", data=data, files=files, timeout=10)
-                if resp.status_code == 201:
-                    body = resp.json()
-                    request.session["access_token"] = body["access"]
-                    request.session["refresh_token"] = body["refresh"]
-                    return redirect("dashboard")
-                error = _format_api_error(resp)
-                mode = "register"
-
-        elif action == "login":
-            resp = requests.post(
-                f"{API_BASE}/login/",
-                json = {
-                    "username" : request.POST.get("username", ""),
-                    "password" : request.POST.get("password", "")
-                },
-                timeout=10
-            )
-
-            if resp.status_code == 200:
-                body = resp.json()
-                request.session["access_token"] = body["access"]
-                request.session["refresh_token"] = body["refresh"]
-                return redirect("dashboard")
-            error = _format_api_error(resp)
-
-        elif action == "forgot_password":
-            # Direct single-interface password replacement (no separate reset page).
-            resp = requests.post(
-                f"{API_BASE}/forgot-password/",
-                json={
-                    "email": request.POST.get("email", ""),
-                    "new_password": request.POST.get("new_password", ""),
-                    "confirm_password": request.POST.get("confirm_password", ""),
-                },
-                timeout=10,
-            )
-            if resp.status_code == 200:
-                message = resp.json().get("detail", "Password updated.")
-                mode = "login"
-            else:
-                error = _format_api_error(resp)
-                mode = "forgot"
-
-    return render(request, "login.html", {"mode": mode, "error": error, "message": message})
-
-
-def dashboard_view(request):
-
-    if not request.session.get("access_token"):
-        return redirect("auth")
-
-    error = None
-    message = None
-
-    if request.method == "POST" and request.POST.get("action") == "update_profile":
-        files = {}
-        if request.FILES.get("profile_pic"):
-            f = request.FILES["profile_pic"]
-            files["profile_pic"] = (f.name, f.read(), f.content_type)
-        data = {"username": request.POST.get("username", "")}
-        resp = requests.patch(
-            f"{API_BASE}/profile/",
-            headers=_auth_headers(request),
-            data=data,
-            files=files,
-            timeout=10,
-        )
-        if resp.status_code == 200:
-            message = "Profile updated."
-        else:
-            error = resp.text
-
-    profile_resp = requests.get(f"{API_BASE}/profile/", headers=_auth_headers(request), timeout=10)
-
-    if profile_resp.status_code != 200:
-        request.session.flush()
-        return redirect("auth")
-
-    profile = profile_resp.json()
-    return render(
-        request,
-        "dashboard.html",
-        {"profile": profile, "error": error, "message": message},
-    )
-
-def logout_view(request):
-    request.session.flush()
-    return redirect("auth")
 
 def _format_api_error(resp):
     try:
@@ -139,3 +31,366 @@ def _format_api_error(resp):
         return " • ".join(str(v) for v in data)
 
     return str(data)
+
+
+def _extract_list(resp):
+    if resp.status_code != 200:
+        return []
+    data = resp.json()
+    if isinstance(data, dict):
+        return data.get("results", [])
+    return data if isinstance(data, list) else []
+
+
+def _get_profile(request):
+    resp = requests.get(f"{AUTH_API_BASE}/profile/", headers=_auth_headers(request), timeout=10)
+    if resp.status_code != 200:
+        return None, resp
+    return resp.json(), None
+
+
+def auth_view(request):
+    mode = request.GET.get("mode", "login")
+    error = None
+    message = None
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+
+        if action == "register":
+            files = {}
+            if request.FILES.get("profile_pic"):
+                f = request.FILES["profile_pic"]
+                files["profile_pic"] = (f.name, f.read(), f.content_type)
+
+            data = {
+                "username": request.POST.get("username", ""),
+                "email": request.POST.get("email", ""),
+                "password": request.POST.get("password", ""),
+            }
+
+            resp = requests.post(
+                f"{AUTH_API_BASE}/register/", data=data, files=files, timeout=10
+            )
+            if resp.status_code == 201:
+                body = resp.json()
+                request.session["access_token"] = body["access"]
+                request.session["refresh_token"] = body["refresh"]
+                return redirect("dashboard")
+            error = _format_api_error(resp)
+            mode = "register"
+
+        elif action == "login":
+            resp = requests.post(
+                f"{AUTH_API_BASE}/login/",
+                json={
+                    "username": request.POST.get("username", ""),
+                    "password": request.POST.get("password", ""),
+                },
+                timeout=10,
+            )
+            if resp.status_code == 200:
+                body = resp.json()
+                request.session["access_token"] = body["access"]
+                request.session["refresh_token"] = body["refresh"]
+                return redirect("dashboard")
+            error = _format_api_error(resp)
+
+        elif action == "forgot_password":
+            resp = requests.post(
+                f"{AUTH_API_BASE}/forgot-password/",
+                json={
+                    "email": request.POST.get("email", ""),
+                    "new_password": request.POST.get("new_password", ""),
+                    "confirm_password": request.POST.get("confirm_password", ""),
+                },
+                timeout=10,
+            )
+            if resp.status_code == 200:
+                message = resp.json().get("detail", "Password updated.")
+                mode = "login"
+            else:
+                error = _format_api_error(resp)
+                mode = "forgot"
+
+    return render(request, "login.html", {"mode": mode, "error": error, "message": message})
+
+
+def dashboard_view(request):
+    if not request.session.get("access_token"):
+        return redirect("auth")
+
+    error = None
+    message = None
+
+    if request.method == "POST" and request.POST.get("action") == "update_profile":
+        files = {}
+        if request.FILES.get("profile_pic"):
+            f = request.FILES["profile_pic"]
+            files["profile_pic"] = (f.name, f.read(), f.content_type)
+        data = {"username": request.POST.get("username", "")}
+        resp = requests.patch(
+            f"{AUTH_API_BASE}/profile/",
+            headers=_auth_headers(request),
+            data=data,
+            files=files,
+            timeout=10,
+        )
+        if resp.status_code == 200:
+            message = "Profile updated."
+        else:
+            error = _format_api_error(resp)
+
+    profile, err_resp = _get_profile(request)
+    if err_resp is not None:
+        request.session.flush()
+        return redirect("auth")
+
+    return render(
+        request,
+        "dashboard.html",
+        {"profile": profile, "error": error, "message": message},
+    )
+
+
+def logout_view(request):
+    request.session.flush()
+    return redirect("auth")
+
+
+def music_dashboard_view(request):
+    if not request.session.get("access_token"):
+        return redirect("auth")
+
+    profile, err_resp = _get_profile(request)
+    if err_resp is not None:
+        request.session.flush()
+        return redirect("auth")
+
+    q = request.GET.get("q", "").strip()
+    error = None
+    search_data = None
+
+    if q:
+        resp = requests.get(
+            f"{MUSIC_API_BASE}/search/",
+            params={"q": q},
+            headers=_auth_headers(request),
+            timeout=10,
+        )
+        if resp.status_code == 200:
+            search_data = resp.json()
+            tracks = search_data.get("tracks", [])
+        else:
+            tracks = []
+            error = _format_api_error(resp)
+    else:
+        resp = requests.get(f"{MUSIC_API_BASE}/tracks/", headers=_auth_headers(request), timeout=10)
+        if resp.status_code == 200:
+            tracks = _extract_list(resp)
+        else:
+            tracks = []
+            error = _format_api_error(resp)
+
+    playlists_resp = requests.get(
+        f"{MUSIC_API_BASE}/playlists/", headers=_auth_headers(request), timeout=10
+    )
+    playlists = _extract_list(playlists_resp)
+
+    return render(
+        request,
+        "dashboard.html",
+        {
+            "profile": profile,
+            "q": q,
+            "tracks": tracks,
+            "playlists": playlists,
+            "search_data": search_data,
+            "now_playing": request.session.get("now_playing"),
+            "error": error,
+        },
+    )
+
+
+def play_track_view(request, track_id):
+    if not request.session.get("access_token"):
+        return redirect("auth")
+
+    if request.method == "POST":
+        resp = requests.post(
+            f"{MUSIC_API_BASE}/tracks/{track_id}/play/",
+            headers=_auth_headers(request),
+            timeout=10,
+        )
+        if resp.status_code == 200:
+            request.session["now_playing"] = resp.json()
+
+    return redirect(request.META.get("HTTP_REFERER") or "music_dashboard")
+
+
+def toggle_like_view(request, track_id):
+    if not request.session.get("access_token"):
+        return redirect("auth")
+
+    if request.method == "POST":
+        requests.post(
+            f"{MUSIC_API_BASE}/tracks/{track_id}/like/",
+            headers=_auth_headers(request),
+            timeout=10,
+        )
+
+    return redirect(request.META.get("HTTP_REFERER") or "music_dashboard")
+
+
+def liked_songs_view(request):
+    if not request.session.get("access_token"):
+        return redirect("auth")
+
+    profile, err_resp = _get_profile(request)
+    if err_resp is not None:
+        request.session.flush()
+        return redirect("auth")
+
+    error = None
+    resp = requests.get(f"{MUSIC_API_BASE}/liked/", headers=_auth_headers(request), timeout=10)
+    if resp.status_code == 200:
+        liked_items = _extract_list(resp)
+    else:
+        liked_items = []
+        error = _format_api_error(resp)
+
+    return render(
+        request,
+        "liked_songs.html",
+        {
+            "profile": profile,
+            "liked_items": liked_items,
+            "now_playing": request.session.get("now_playing"),
+            "error": error,
+        },
+    )
+
+
+def playlists_view(request, playlist_id=None):
+    if not request.session.get("access_token"):
+        return redirect("auth")
+
+    profile, err_resp = _get_profile(request)
+    if err_resp is not None:
+        request.session.flush()
+        return redirect("auth")
+
+    error = None
+    message = None
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+
+        if action in ("create_playlist", "edit_playlist"):
+            data = {
+                "name": request.POST.get("name", "").strip(),
+                "description": request.POST.get("description", "").strip(),
+                "is_public": "true" if request.POST.get("is_public") == "on" else "false",
+            }
+            files = {}
+            if request.FILES.get("cover_image"):
+                f = request.FILES["cover_image"]
+                files["cover_image"] = (f.name, f.read(), f.content_type)
+
+            if action == "edit_playlist" and playlist_id:
+                resp = requests.patch(
+                    f"{MUSIC_API_BASE}/playlists/{playlist_id}/",
+                    headers=_auth_headers(request),
+                    data=data,
+                    files=files,
+                    timeout=10,
+                )
+                if resp.status_code == 200:
+                    message = "Playlist updated."
+                else:
+                    error = _format_api_error(resp)
+            else:
+                resp = requests.post(
+                    f"{MUSIC_API_BASE}/playlists/",
+                    headers=_auth_headers(request),
+                    data=data,
+                    files=files,
+                    timeout=10,
+                )
+                if resp.status_code == 201:
+                    playlist_id = resp.json().get("id")
+                    message = "Playlist created."
+                    return redirect("playlist_detail", playlist_id=playlist_id)
+                error = _format_api_error(resp)
+
+        elif action == "delete_playlist" and playlist_id:
+            resp = requests.delete(
+                f"{MUSIC_API_BASE}/playlists/{playlist_id}/",
+                headers=_auth_headers(request),
+                timeout=10,
+            )
+            if resp.status_code in (200, 204):
+                return redirect("playlists")
+            error = _format_api_error(resp)
+
+        elif action == "add_track" and playlist_id:
+            track_id = request.POST.get("track_id")
+            if track_id:
+                resp = requests.post(
+                    f"{MUSIC_API_BASE}/playlists/{playlist_id}/tracks/",
+                    headers=_auth_headers(request),
+                    json={"track_id": int(track_id)},
+                    timeout=10,
+                )
+                if resp.status_code in (200, 201):
+                    message = "Track added to playlist."
+                else:
+                    error = _format_api_error(resp)
+
+        elif action == "remove_track" and playlist_id:
+            track_id = request.POST.get("track_id")
+            if track_id:
+                resp = requests.delete(
+                    f"{MUSIC_API_BASE}/playlists/{playlist_id}/tracks/{track_id}/",
+                    headers=_auth_headers(request),
+                    timeout=10,
+                )
+                if resp.status_code in (200, 204):
+                    message = "Track removed from playlist."
+                else:
+                    error = _format_api_error(resp)
+
+    playlists_resp = requests.get(
+        f"{MUSIC_API_BASE}/playlists/", headers=_auth_headers(request), timeout=10
+    )
+    playlists = _extract_list(playlists_resp)
+
+    tracks_resp = requests.get(
+        f"{MUSIC_API_BASE}/tracks/", headers=_auth_headers(request), timeout=10
+    )
+    all_tracks = _extract_list(tracks_resp)
+
+    selected_playlist = None
+    target_id = playlist_id or (playlists[0]["id"] if playlists else None)
+    if target_id:
+        detail_resp = requests.get(
+            f"{MUSIC_API_BASE}/playlists/{target_id}/",
+            headers=_auth_headers(request),
+            timeout=10,
+        )
+        if detail_resp.status_code == 200:
+            selected_playlist = detail_resp.json()
+
+    return render(
+        request,
+        "playlists.html",
+        {
+            "profile": profile,
+            "playlists": playlists,
+            "selected_playlist": selected_playlist,
+            "all_tracks": all_tracks,
+            "now_playing": request.session.get("now_playing"),
+            "error": error,
+            "message": message,
+        },
+    )

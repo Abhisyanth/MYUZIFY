@@ -42,7 +42,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'rest_framework_simplejwt',
-    'accounts.apps.AccountsConfig'
+    'accounts.apps.AccountsConfig',
+    'music'
 ]
 
 AUTH_USER_MODEL = "accounts.User"

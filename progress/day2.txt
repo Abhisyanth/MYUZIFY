@@ -1,0 +1,18 @@
+MYUZIFY — Day 2 Progress (December 21, 2026)
+
+1. BFF Music Wiring (frontend/web/views.py & urls.py)
+- Merged authentication/profile views (auth_view, dashboard_view, logout_view) with music BFF views (music_dashboard_view, play_track_view, toggle_like_view, liked_songs_view, playlists_view) using requests and session JWT headers.
+- Fixed the registration payload bug so accounts without a profile picture still send form fields.
+- Wired /music/, /music/liked/, /music/tracks/<id>/play/, /music/tracks/<id>/like/, /music/playlists/, and /music/playlists/<id>/, clearing Pylance undefined-view errors.
+
+2. Dashboard & Styling Updates (dashboard.html)
+- Replaced legacy hardcoded cards with a unified Home dashboard featuring search, playlist strip/sidebar, Trending Now cards, All Tracks table, Play/Like forms, profile modal, and audio player footer.
+- Kept the true-black and royal-blue theme with no Albums entity.
+
+3. Slice 2 Templates Completed
+- Created liked_songs.html for /music/liked/ and playlists.html for /music/playlists/ (create, edit with optional cover photo, delete, and add/remove tracks).
+- Resolved TemplateDoesNotExist 500 errors and confirmed both pages render cleanly on port 8001.
+
+4. Next Steps (Day 3)
+- Seed real tracks and royalty-free audio (Pixabay for audio, Unsplash for cover art) on port 8000 and verify playback, play-count increments, and likes end-to-end.
+- Complete GitHub push with a clean .gitignore (excluding venv/, media/, and runtime_snapshot.json) and verify the JWT SECRET_KEY length warning in settings.py.
