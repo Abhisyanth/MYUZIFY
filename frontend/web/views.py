@@ -207,6 +207,7 @@ def music_dashboard_view(request):
             "playlists": playlists,
             "search_data": search_data,
             "now_playing": request.session.get("now_playing"),
+            "should_autoplay": request.session.pop("should_autoplay", False),
             "error": error,
         },
     )
@@ -223,7 +224,8 @@ def play_track_view(request, track_id):
             timeout=10,
         )
         if resp.status_code == 200:
-            request.session["now_playing"] = resp.json()
+           request.session["now_playing"] = resp.json()
+           request.session["should_autoplay"] = True
 
     return redirect(request.META.get("HTTP_REFERER") or "music_dashboard")
 
@@ -266,6 +268,7 @@ def liked_songs_view(request):
             "profile": profile,
             "liked_items": liked_items,
             "now_playing": request.session.get("now_playing"),
+            "should_autoplay": request.session.pop("should_autoplay", False),
             "error": error,
         },
     )
@@ -390,6 +393,7 @@ def playlists_view(request, playlist_id=None):
             "selected_playlist": selected_playlist,
             "all_tracks": all_tracks,
             "now_playing": request.session.get("now_playing"),
+            "should_autoplay": request.session.pop("should_autoplay", False),
             "error": error,
             "message": message,
         },

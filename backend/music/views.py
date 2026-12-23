@@ -94,7 +94,7 @@ class ToggleLikeTrackView(APIView):
                 track = track
             )
             liked = True
-        return self.response({"track_id" : track.id, "is_liked" : liked})
+        return Response({"track_id" : track.id, "is_liked" : liked})
 
 class LikedTracksView(generics.ListAPIView):
     serializer_class = LikedTrackSerializer
@@ -128,7 +128,7 @@ class PlaylistListCreateView(generics.ListCreateAPIView):
 
     def get_serializer_context(self):
         ctx = super().get_serializer_context()
-        ctx["liked_track_ads"] = _liked_ids_for_user(self.request.user)
+        ctx["liked_track_ids"] = _liked_ids_for_user(self.request.user)
         return ctx
 
 class PlaylistDetailView(generics.RetrieveUpdateDestroyAPIView):

@@ -188,7 +188,7 @@
     <div>
       <h2 class="brand">MYUZIFY</h2>
       <div class="nav">
-        <a class="active" href="{% url 'dashboard' %}">Home</a>
+        <a class="active" href="{% url 'music_dashboard' %}">Home</a>
         <a href="#searchInput">Search</a>
         <a href="{% url 'liked_songs' %}">Liked Songs</a>
         <a href="{% url 'playlists' %}">Playlists</a>
@@ -221,19 +221,19 @@
         <button type="button" onclick="history.back()" aria-label="Back">&lt;</button>
         <button type="button" onclick="history.forward()" aria-label="Forward">&gt;</button>
       </div>
-      <form class="search-form" action="{% url 'dashboard' %}" method="get">
+      <form class="search-form" action="{% url 'music_dashboard' %}" method="get">
         <input id="searchInput" type="search" name="q" value="{{ q|default:'' }}" placeholder="Search tracks, artists, playlists..." />
         <button type="submit">Search</button>
-        {% if q %}<a class="clear-btn" href="{% url 'dashboard' %}">Clear</a>{% endif %}
+        {% if q %}<a class="clear-btn" href="{% url 'music_dashboard' %}">Clear</a>{% endif %}
       </form>
     </div>
 
     <section class="hero">
-      <h1>Welcome back, {{ profile.username }}</h1>
+      
       {% if message %}<p class="ok">{{ message }}</p>{% endif %}
       {% if error %}<p class="err">{{ error }}</p>{% endif %}
 
-      <h2>{% if q %}Results for "{{ q }}"{% else %}Trending Now{% endif %}</h2>
+      <h2>{% if not q %}Trending Now{% endif %}</h2>
       {% if tracks %}
         <div class="card-grid">
           {% for track in tracks|slice:":5" %}
@@ -314,7 +314,7 @@
         <strong>{{ now_playing.title }}</strong>
         <div class="muted">{{ now_playing.artist_name|default:"Unknown Artist" }}</div>
       </div>
-      <audio controls autoplay src="{{ now_playing.audio_url|default:'' }}"></audio>
+      <audio controls src="{{ now_playing.audio_url|default:'' }}"></audio>
       <span class="muted">Plays: {{ now_playing.play_count|default:0 }}</span>
     {% else %}
       <span>MYUZIFY Player Ready</span>

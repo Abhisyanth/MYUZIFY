@@ -1,0 +1,14 @@
+# MYUZIFY — Day 3 Progress (Dec 23, 2026)
+
+## Completed
+- Fixed `music` app DRF/view bugs (`build_absolute_uri`, `Response`, `liked_track_ids`).
+- Added and ran `python manage.py seed_tracks`, seeding 6 tracks and artists into PostgreSQL with audio and cover files.
+- Routed `/dashboard/` to `music_dashboard_view` so tracks and playlists render on `:8001`.
+- Fixed search routing to target `/dashboard/?q=...` instead of `/dash/`.
+- Removed unwanted `autoplay` from `<audio>` tags in `liked_songs.html` and `playlists.html` (already off in `dashboard.html`).
+- Verified end-to-end flows on `:8001`: playback, play-count increments, likes, search, and playlist creation.
+
+## Remaining / Next
+- Clean up stray `/music/dashboard/` 404 link in navigation.
+- Finish GitHub push with `.gitignore` hygiene (`venv/`, `media/`, `runtime_snapshot.json`, no leaked secrets) and check JWT `SECRET_KEY` length warning in `settings.py`.
+- Next session (Day 4): Wire `cover_image` / `cover_url` onto **Trending Now** cards first; revisit playlist cover upload/display after.

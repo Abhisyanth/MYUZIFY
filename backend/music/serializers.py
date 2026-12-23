@@ -99,4 +99,4 @@ class PlaylistSerializer(serializers.ModelSerializer):
             return None
         request = self.context.get("request")
         url = obj.cover_image.url
-        return request.build_absolute_uru(url) if request else url
+        return request.build_absolute_uri(url) if request else url

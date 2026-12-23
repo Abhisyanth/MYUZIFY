@@ -98,7 +98,7 @@
     <div>
       <h2 class="brand">MYUZIFY</h2>
       <div class="nav">
-        <a href="{% url 'dashboard' %}">Home</a>
+        <a href="{% url 'music_dashboard' %}">Home</a>
         <a class="active" href="{% url 'liked_songs' %}">Liked Songs</a>
         <a href="{% url 'playlists' %}">Playlists</a>
       </div>
@@ -177,7 +177,7 @@
         <strong>{{ now_playing.title }}</strong>
         <div class="muted">{{ now_playing.artist_name|default:"Unknown Artist" }}</div>
       </div>
-      <audio controls autoplay src="{{ now_playing.audio_url|default:'' }}"></audio>
+      <audio controls src="{{ now_playing.audio_url|default:'' }}"></audio>
       <span class="muted">Plays: {{ now_playing.play_count|default:0 }}</span>
     {% else %}
       <span>MYUZIFY Player Ready</span>
