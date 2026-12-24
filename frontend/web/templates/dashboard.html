@@ -140,6 +140,29 @@
       flex-direction: column;
       gap: 8px;
     }
+    .cover-fallback {
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .thumb {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      display: block;
+      flex-shrink: 0;
+    }
+    .thumb-fallback {
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
     .cover {
       width: 100%; aspect-ratio: 16 / 10; object-fit: cover;
       border-radius: 8px; background: var(--bg-surface);
@@ -238,7 +261,17 @@
         <div class="card-grid">
           {% for track in tracks|slice:":5" %}
             <article class="card">
-              {% if track.cover_url %}<img class="cover" src="{{ track.cover_url }}" alt="{{ track.title }}" />{% endif %}
+              {% if track.cover_url %}
+                <img
+                  class="cover"
+                  src="{{ track.cover_url }}"
+                  alt="{{ track.title }}"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
+                />
+                <div class="cover cover-fallback" style="display: none;">🎵</div>
+              {% else %}
+                <div class="cover cover-fallback">🎵</div>
+              {% endif %}
               <strong>{{ track.title }}</strong>
               <span class="muted">{{ track.artist_name|default:"Unknown Artist" }}</span>
               <div class="row-actions">
@@ -273,6 +306,7 @@
           <thead>
             <tr>
               <th>#</th>
+              <th>Cover</th>
               <th>Title</th>
               <th>Artist</th>
               <th>Plays</th>
@@ -283,6 +317,19 @@
             {% for track in tracks %}
               <tr>
                 <td>{{ forloop.counter }}</td>
+                <td>
+                  {% if track.cover_url %}
+                    <img
+                      class="thumb"
+                      src="{{ track.cover_url }}"
+                      alt="{{ track.title }}"
+                      onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
+                    />
+                    <div class="thumb thumb-fallback" style="display: none;">🎵</div>
+                  {% else %}
+                    <div class="thumb thumb-fallback">🎵</div>
+                  {% endif %}
+                </td>
                 <td><strong>{{ track.title }}</strong></td>
                 <td class="muted">{{ track.artist_name|default:"Unknown Artist" }}</td>
                 <td class="muted">{{ track.play_count|default:0 }}</td>

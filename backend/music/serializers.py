@@ -18,6 +18,7 @@ class TrackSerializer(serializers.ModelSerializer):
     artist_name = serializers.CharField(source = "artist.name", read_only = True)
     audio_url = serializers.SerializerMethodField()
     is_liked = serializers.SerializerMethodField()
+    cover_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Track
@@ -33,7 +34,9 @@ class TrackSerializer(serializers.ModelSerializer):
             "duration_seconds",
             "play_count",
             "is_liked",
-            "created_at"
+            "created_at",
+            "cover_image",
+            "cover_url"
         ]
         read_only_fields = ["play_count", "created_at"]
 
@@ -53,6 +56,13 @@ class TrackSerializer(serializers.ModelSerializer):
         if liked_ids is not None:
             return obj.id in liked_ids
         return LikedTrack.objects.filter(user=user, track=obj).exists()
+
+    def get_cover_url(self, obj):
+        if not obj.cover_image:
+            return None
+        request = self.context.get("request")
+        url = obj.cover_image.url
+        return request.build_absolute_uri(url) if request else url
 
 class LikedTrackSerializer(serializers.ModelSerializer):
     track = TrackSerializer(read_only=True)

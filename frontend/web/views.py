@@ -93,7 +93,7 @@ def auth_view(request):
                 body = resp.json()
                 request.session["access_token"] = body["access"]
                 request.session["refresh_token"] = body["refresh"]
-                return redirect("dashboard")
+                return redirect("music_dashboard")
             error = _format_api_error(resp)
 
         elif action == "forgot_password":
