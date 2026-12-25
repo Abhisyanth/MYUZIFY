@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MYUZIFY — All Songs</title>
+  <style>
+    :root {
+      --bg-black: #000000;
+      --bg-surface: #07090d;
+      --bg-card: #0c111c;
+      --border: #151c2c;
+      --royal: #12085b;
+      --royal-bright: #2563eb;
+      --glow: rgba(29, 78, 216, 0.34);
+      --text: #ffffff;
+      --muted: #a1a8b3;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-black);
+      color: var(--text);
+      font-family: system-ui, sans-serif;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      grid-template-rows: 1fr 84px;
+      height: 100vh;
+    }
+
+    aside {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .brand { margin: 0 0 16px; font-size: 22px; letter-spacing: 0.04em; }
+    .nav a {
+      display: block;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+    }
+    .nav a:hover { background: var(--bg-card); color: var(--text); }
+    .nav a.active { background: var(--royal); color: var(--text); }
+
+    .sidebar-label {
+      margin: 16px 4px 8px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .mini-pl {
+      display: block;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mini-pl:hover { background: var(--bg-card); color: var(--text); }
+
+    .profile-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--royal);
+      color: var(--text);
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .profile-btn img, .avatar-fallback {
+      width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
+      background: var(--royal); display: grid; place-items: center; font-weight: 700;
+    }
+    .logout-link { display: block; margin-top: 8px; color: var(--muted); font-size: 13px; text-decoration: none; }
+
+    main { overflow-y: auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 24px;
+      background: rgba(0, 0, 0, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+    .arrows button {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text); cursor: pointer;
+    }
+    .search-form {
+      flex: 1; max-width: 520px; display: flex; gap: 8px; align-items: center;
+      background: var(--bg-card); border: 1px solid rgba(59, 130, 246, 0.4);
+      border-radius: 999px; padding: 4px 8px 4px 14px;
+    }
+    .search-form input {
+      flex: 1; border: none; outline: none; background: transparent; color: var(--text); font-size: 14px;
+    }
+    .search-form button, .clear-btn {
+      border: none; border-radius: 999px; padding: 6px 12px; font-size: 13px;
+      cursor: pointer; text-decoration: none;
+    }
+    .search-form button { background: var(--royal-bright); color: var(--text); font-weight: 600; }
+    .clear-btn { background: var(--bg-surface); color: var(--muted); }
+
+    .hero {
+      padding: 24px;
+      background: linear-gradient(180deg, var(--glow) 0%, rgba(14, 34, 88, 0.18) 45%, var(--bg-black) 100%);
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    h2 { margin: 24px 0 12px; font-size: 18px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .ok { color: #86efac; }
+    .err { color: #fca5a5; }
+
+    .thumb {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      display: block;
+      flex-shrink: 0;
+    }
+    .thumb-fallback {
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+
+    .row-actions { display: flex; gap: 6px; align-items: center; }
+    .btn {
+      border: 1px solid rgba(59, 130, 246, 0.45); background: var(--bg-surface); color: var(--text);
+      padding: 6px 10px; border-radius: 7px; font-size: 12px; cursor: pointer; text-decoration: none;
+    }
+    .btn.primary { background: var(--royal-bright); border-color: transparent; font-weight: 600; }
+    .btn.liked { border-color: #60a5fa; color: #93c5fd; }
+
+    footer {
+      grid-column: 1 / -1;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 0 24px;
+    }
+    footer audio { flex: 1; max-width: 520px; height: 34px; }
+  </style>
+</head>
+<body>
+  <aside>
+    <div>
+      <h2 class="brand">MYUZIFY</h2>
+      <div class="nav">
+        <a href="{% url 'music_dashboard' %}">Home</a>
+        <a href="#searchInput">Search</a>
+        <a href="{% url 'liked_songs' %}">Liked Songs</a>
+        <a href="{% url 'playlists' %}">Playlists</a>
+        <a class="active" href="{% url 'all_songs' %}">All Songs</a>
+      </div>
+
+      <div class="sidebar-label">Playlists</div>
+      {% for pl in playlists %}
+        <a class="mini-pl" href="{% url 'playlist_detail' pl.id %}">{{ pl.name }}</a>
+      {% empty %}
+        <span class="muted">No playlists yet</span>
+      {% endfor %}
+    </div>
+
+    <div>
+      <div class="profile-btn" style="cursor: default;">
+        {% if profile.profile_pic %}
+          <img src="{{ profile.profile_pic }}" alt="{{ profile.username }}" />
+        {% else %}
+          <span class="avatar-fallback">{{ profile.username|slice:":1"|upper }}</span>
+        {% endif %}
+        <span>{{ profile.username }}</span>
+      </div>
+      <a class="logout-link" href="{% url 'logout' %}">Logout</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="arrows">
+        <button type="button" onclick="history.back()" aria-label="Back">&lt;</button>
+        <button type="button" onclick="history.forward()" aria-label="Forward">&gt;</button>
+      </div>
+      <form class="search-form" action="{% url 'all_songs' %}" method="get">
+        <input id="searchInput" type="search" name="q" value="{{ q|default:'' }}" placeholder="Search all songs..." />
+        <button type="submit">Search</button>
+        {% if q or artist_filter %}<a class="clear-btn" href="{% url 'all_songs' %}">Clear</a>{% endif %}
+      </form>
+    </div>
+
+    <section class="hero">
+      {% if error %}<p class="err">{{ error }}</p>{% endif %}
+
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+        <h1 style="margin:0;">All Songs</h1>
+        {% if artist_filter or q %}
+          <a class="btn" href="{% url 'all_songs' %}">Show All Songs</a>
+        {% endif %}
+      </div>
+
+      {% if tracks %}
+        <table>
+          <thead>
+            <tr>
+              <th>Cover</th>
+              <th>Title</th>
+              <th>Artist</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for track in tracks %}
+              <tr>
+                <td>
+                  {% if track.cover_url %}
+                    <img
+                      class="thumb"
+                      src="{{ track.cover_url }}"
+                      alt="{{ track.title }}"
+                      onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
+                    />
+                    <div class="thumb thumb-fallback" style="display: none;">🎵</div>
+                  {% else %}
+                    <div class="thumb thumb-fallback">🎵</div>
+                  {% endif %}
+                </td>
+                <td><strong>{{ track.title }}</strong></td>
+                <td class="muted">{{ track.artist_name|default:"Unknown Artist" }}</td>
+                <td class="row-actions">
+                  <form method="post" action="{% url 'play_track' track.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn primary">Play</button>
+                  </form>
+                  <form method="post" action="{% url 'toggle_like' track.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn {% if track.is_liked %}liked{% endif %}">
+                      {% if track.is_liked %}Liked{% else %}Like{% endif %}
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted">No tracks found.</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <footer>
+    {% if now_playing %}
+      <div>
+        <strong>{{ now_playing.title }}</strong>
+        <div class="muted">{{ now_playing.artist_name|default:"Unknown Artist" }}</div>
+      </div>
+      <audio controls {% if should_autoplay %}autoplay{% endif %} src="{{ now_playing.audio_url|default:'' }}"></audio>
+      <span class="muted">Plays: {{ now_playing.play_count|default:0 }}</span>
+    {% else %}
+      <span>MYUZIFY Player Ready</span>
+      <span class="muted">Select a track to play</span>
+    {% endif %}
+  </footer>
+
+  <script>
+    (function () {
+      const mainEl = document.querySelector("main");
+      const footerEl = document.querySelector("footer");
+
+      function getCookie(name) {
+        const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+        return match ? decodeURIComponent(match[2]) : "";
+      }
+
+      function updateFooterPlayer(track) {
+        if (!footerEl || !track) return;
+        const title = track.title || "Unknown Track";
+        const artist = track.artist_name || "Unknown Artist";
+        const plays = track.play_count ?? 0;
+        const audioUrl = track.audio_url || "";
+
+        footerEl.innerHTML = `
+          <div>
+            <strong>${title}</strong>
+            <div class="muted">${artist}</div>
+          </div>
+          <audio id="myuzifyAudio" controls autoplay src="${audioUrl}"></audio>
+          <span class="muted" id="footerPlays">Plays: ${plays}</span>
+        `;
+
+        const audio = document.getElementById("myuzifyAudio");
+        if (audio && audioUrl) {
+          audio.play().catch(() => {});
+        }
+      }
+
+      document.addEventListener("submit", async (e) => {
+        const form = e.target;
+        if (!(form instanceof HTMLFormElement)) return;
+
+        const isPlayForm = form.action.includes("/play/");
+        if (!isPlayForm) return;
+
+        e.preventDefault();
+        const savedScroll = mainEl ? mainEl.scrollTop : 0;
+        const csrfInput = form.querySelector('input[name="csrfmiddlewaretoken"]');
+        const csrfToken = csrfInput ? csrfInput.value : getCookie("csrftoken");
+
+        try {
+          const res = await fetch(form.action, {
+            method: "POST",
+            headers: {
+              "X-CSRFToken": csrfToken,
+              "X-Requested-With": "XMLHttpRequest",
+              "Accept": "application/json",
+            },
+            credentials: "same-origin",
+          });
+
+          if (!res.ok) {
+            form.submit();
+            return;
+          }
+
+          const contentType = res.headers.get("content-type") || "";
+          if (contentType.includes("application/json")) {
+            const data = await res.json();
+            const track = data.track || data;
+            updateFooterPlayer(track);
+
+            const row = form.closest("tr");
+            if (row && track.play_count !== undefined) {
+              const playsCell = row.children[4];
+              if (playsCell) playsCell.textContent = track.play_count;
+            }
+          } else {
+            const row = form.closest("tr");
+            const title = row?.querySelector("td:nth-child(3) strong")?.textContent?.trim();
+            const artist = row?.querySelector("td:nth-child(4)")?.textContent?.trim();
+            const playsCell = row?.querySelector("td:nth-child(5)");
+            if (playsCell) {
+              playsCell.textContent = String((parseInt(playsCell.textContent, 10) || 0) + 1);
+            }
+            if (title) {
+              footerEl.querySelector("strong") && (footerEl.querySelector("strong").textContent = title);
+            }
+            if (artist) {
+              const artistDiv = footerEl.querySelector("div .muted");
+              if (artistDiv) artistDiv.textContent = artist;
+            }
+          }
+
+          if (mainEl) mainEl.scrollTop = savedScroll;
+        } catch {
+          form.submit();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

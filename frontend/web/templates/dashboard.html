@@ -128,17 +128,25 @@
 
     .card-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
     }
     .card {
       background: var(--bg-card);
       border: 1px solid rgba(59, 130, 246, 0.3);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 14px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
+    }
+    .cover {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 10px;
+      background: var(--bg-surface);
     }
     .cover-fallback {
       display: grid;
@@ -215,6 +223,7 @@
         <a href="#searchInput">Search</a>
         <a href="{% url 'liked_songs' %}">Liked Songs</a>
         <a href="{% url 'playlists' %}">Playlists</a>
+        <a href="{% url 'all_songs' %}">All Songs</a>
       </div>
 
       <div class="sidebar-label">Playlists</div>
@@ -259,7 +268,7 @@
       <h2>{% if not q %}Trending Now{% endif %}</h2>
       {% if tracks %}
         <div class="card-grid">
-          {% for track in tracks|slice:":5" %}
+          {% for track in tracks|slice:":4" %}
             <article class="card">
               {% if track.cover_url %}
                 <img
@@ -290,33 +299,52 @@
           {% endfor %}
         </div>
 
-        {% if playlists %}
-          <h2>Your Playlists</h2>
-          <div class="strip">
-            {% for pl in playlists|slice:":4" %}
-              <a class="strip-item" href="{% url 'playlist_detail' pl.id %}">
-                <strong>{{ pl.name }}</strong>
-              </a>
-            {% endfor %}
-          </div>
+     {% if artists %}
+  <h2>Artists</h2>
+  <div class="card-grid">
+    {% for artist in artists %}
+      <a class="card" href="{% url 'all_songs' %}?artist={{ artist.id }}" style="text-decoration:none; color:inherit;">
+        {% if artist.image_url %}
+          <img
+            class="cover"
+            src="{{ artist.image_url }}"
+            alt="{{ artist.name }}"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
+          />
+          <div class="cover cover-fallback" style="display:none;">🎤</div>
+        {% elif artist.image %}
+          <img
+            class="cover"
+            src="{{ artist.image.url|default:artist.image }}"
+            data-fallback-src="http://127.0.0.1:8000{{ artist.image.url|default:artist.image }}"
+            alt="{{ artist.name }}"
+            onerror="if (!this.dataset.retried && this.dataset.fallbackSrc) { this.dataset.retried = '1'; this.src = this.dataset.fallbackSrc; } else { this.style.display='none'; this.nextElementSibling.style.display='grid'; }"
+          />
+          <div class="cover cover-fallback" style="display:none;">🎤</div>
+        {% else %}
+          <div class="cover cover-fallback">🎤</div>
         {% endif %}
+        <strong>{{ artist.name }}</strong>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
 
-        <h2>All Tracks</h2>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:24px; margin-bottom:12px;">
+          <h2 style="margin:0;">Songs</h2>
+        </div>
         <table>
           <thead>
             <tr>
-              <th>#</th>
               <th>Cover</th>
               <th>Title</th>
               <th>Artist</th>
-              <th>Plays</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
-            {% for track in tracks %}
+            {% for track in tracks|slice:":4" %}
               <tr>
-                <td>{{ forloop.counter }}</td>
                 <td>
                   {% if track.cover_url %}
                     <img
@@ -332,7 +360,6 @@
                 </td>
                 <td><strong>{{ track.title }}</strong></td>
                 <td class="muted">{{ track.artist_name|default:"Unknown Artist" }}</td>
-                <td class="muted">{{ track.play_count|default:0 }}</td>
                 <td class="row-actions">
                   <form method="post" action="{% url 'play_track' track.id %}">
                     {% csrf_token %}
@@ -349,6 +376,9 @@
             {% endfor %}
           </tbody>
         </table>
+        <div style="margin-top:12px; text-align:right;">
+          <a href="{% url 'all_songs' %}" style="color:#93c5fd; text-decoration:none; font-size:14px;">&gt;&gt;&gt; SEE MORE IN ALL SONGS</a>
+        </div>
       {% else %}
         <p class="muted">No tracks loaded yet.</p>
       {% endif %}
@@ -380,5 +410,103 @@
       <button type="button" onclick="document.getElementById('profileModal').close()">Cancel</button>
     </form>
   </dialog>
+  <script>
+  (function () {
+    const mainEl = document.querySelector("main");
+    const footerEl = document.querySelector("footer");
+
+    function getCookie(name) {
+      const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+      return match ? decodeURIComponent(match[2]) : "";
+    }
+
+    function updateFooterPlayer(track) {
+      if (!footerEl || !track) return;
+      const title = track.title || "Unknown Track";
+      const artist = track.artist_name || "Unknown Artist";
+      const plays = track.play_count ?? 0;
+      const audioUrl = track.audio_url || "";
+
+      footerEl.innerHTML = `
+        <div>
+          <strong>${title}</strong>
+          <div class="muted">${artist}</div>
+        </div>
+        <audio id="myuzifyAudio" controls autoplay src="${audioUrl}"></audio>
+        <span class="muted" id="footerPlays">Plays: ${plays}</span>
+      `;
+
+      const audio = document.getElementById("myuzifyAudio");
+      if (audio && audioUrl) {
+        audio.play().catch(() => {});
+      }
+    }
+
+    document.addEventListener("submit", async (e) => {
+      const form = e.target;
+      if (!(form instanceof HTMLFormElement)) return;
+
+      const isPlayForm = form.action.includes("/play/");
+      if (!isPlayForm) return;
+
+      e.preventDefault();
+      const savedScroll = mainEl ? mainEl.scrollTop : 0;
+      const csrfInput = form.querySelector('input[name="csrfmiddlewaretoken"]');
+      const csrfToken = csrfInput ? csrfInput.value : getCookie("csrftoken");
+
+      try {
+        const res = await fetch(form.action, {
+          method: "POST",
+          headers: {
+            "X-CSRFToken": csrfToken,
+            "X-Requested-With": "XMLHttpRequest",
+            "Accept": "application/json",
+          },
+          credentials: "same-origin",
+        });
+
+        if (!res.ok) {
+          form.submit();
+          return;
+        }
+
+        const contentType = res.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) {
+          const data = await res.json();
+          const track = data.track || data;
+          updateFooterPlayer(track);
+
+          const row = form.closest("tr");
+          if (row && track.play_count !== undefined) {
+            const playsCell = row.children[4];
+            if (playsCell) playsCell.textContent = track.play_count;
+          }
+        } else {
+          // Fallback if play_track still returns a redirect/HTML instead of JSON
+          const row = form.closest("tr");
+          const title = row?.querySelector("td:nth-child(3) strong")?.textContent?.trim()
+            || form.closest(".card")?.querySelector("strong")?.textContent?.trim();
+          const artist = row?.querySelector("td:nth-child(4)")?.textContent?.trim()
+            || form.closest(".card")?.querySelector(".muted")?.textContent?.trim();
+          const playsCell = row?.querySelector("td:nth-child(5)");
+          if (playsCell) {
+            playsCell.textContent = String((parseInt(playsCell.textContent, 10) || 0) + 1);
+          }
+          if (title) {
+            footerEl.querySelector("strong") && (footerEl.querySelector("strong").textContent = title);
+          }
+          if (artist) {
+            const artistDiv = footerEl.querySelector("div .muted");
+            if (artistDiv) artistDiv.textContent = artist;
+          }
+        }
+
+        if (mainEl) mainEl.scrollTop = savedScroll;
+      } catch {
+        form.submit();
+      }
+    });
+  })();
+</script>
 </body>
 </html>

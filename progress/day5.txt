@@ -1,0 +1,34 @@
+MYUZIFY - Day 5 Progress (December 25, 2026)
+
+
+
+1. Auth & Verification
+
+- Rotated Abhi's password via forgot-password and verified login succeeded with the new password.
+
+- Re-verified core flows (playback, likes, search, and playlists) on the dashboard.
+
+
+
+2. Catalog, Media & Dashboard State
+
+- Expanded the track catalog by uploading 22 new tracks (bringing total catalog count to 28 across Arulo, Alejandro Magana (A. M.), Eugenio Mininni, and Michael Ramir C.).
+
+- Linked all 4 artist cover images under media/artists/ in PostgreSQL (alejandro-maganna.png, eugenio-mininni.png, arulo.png, micheal-ramir-c.png).
+
+- Updated TrackSerializer (artist_image_url, removed duplicate/broken fields), views.py (artists_map image_url and sort order), and dashboard.html (larger artist cards and image rendering).
+
+
+
+3. Scope, UI & SDLC Decisions
+
+- Kept dashboard.html as the single dashboard template (no dashboard_2.html) with dark-blue styling and fallback icons.
+
+- Noted leftover 404 requests for missing track_25.png-track_28.png cover files in server logs.
+
+
+
+4. Next Steps (Day 6)
+
+- Resolve or clear missing track_*.png cover references and assign individual cover images for the 22 newly added tracks.
+

@@ -192,6 +192,24 @@ def music_dashboard_view(request):
             tracks = []
             error = _format_api_error(resp)
 
+    artists_map = {}
+    for t in tracks:
+        artists = sorted(artists_map.values(), key=lambda a: a["name"])
+        name = t.get("artist_name") or "Unknown Artist"
+        artist_id = t.get("artist")
+        image_url = t.get("artist_image_url")
+        key = artist_id if artist_id is not None else name
+        if key not in artists_map:
+            artists_map[key] = {
+                "id": artist_id,
+                "name": name,
+                "image_url": image_url,
+                "track_count": 0,
+            }
+        elif not artists_map[key]["image_url"] and image_url:
+            artists_map[key]["image_url"] = image_url
+        artists_map[key]["track_count"] += 1
+
     playlists_resp = requests.get(
         f"{MUSIC_API_BASE}/playlists/", headers=_auth_headers(request), timeout=10
     )
@@ -204,6 +222,7 @@ def music_dashboard_view(request):
             "profile": profile,
             "q": q,
             "tracks": tracks,
+            "artists": artists,
             "playlists": playlists,
             "search_data": search_data,
             "now_playing": request.session.get("now_playing"),
@@ -211,7 +230,6 @@ def music_dashboard_view(request):
             "error": error,
         },
     )
-
 
 def play_track_view(request, track_id):
     if not request.session.get("access_token"):
@@ -396,5 +414,70 @@ def playlists_view(request, playlist_id=None):
             "should_autoplay": request.session.pop("should_autoplay", False),
             "error": error,
             "message": message,
+        },
+    )
+
+def all_songs_view(request):
+    if not request.session.get("access_token"):
+        return redirect("auth")
+
+    profile, err_resp = _get_profile(request)
+    if err_resp is not None:
+        request.session.flush()
+        return redirect("auth")
+
+    q = request.GET.get("q", "").strip()
+    artist_filter = request.GET.get("artist", "").strip()
+    error = None
+
+    if q:
+        resp = requests.get(
+            f"{MUSIC_API_BASE}/search/",
+            params={"q": q},
+            headers=_auth_headers(request),
+            timeout=10,
+        )
+        if resp.status_code == 200:
+            tracks = resp.json().get("tracks", [])
+        else:
+            tracks = []
+            error = _format_api_error(resp)
+    else:
+        params = {"artist": artist_filter} if artist_filter else None
+        resp = requests.get(
+            f"{MUSIC_API_BASE}/tracks/",
+            params=params,
+            headers=_auth_headers(request),
+            timeout=10,
+        )
+        if resp.status_code == 200:
+            tracks = _extract_list(resp)
+            if artist_filter:
+                tracks = [
+                    t for t in tracks
+                    if str(t.get("artist", "")) == artist_filter
+                    or str(t.get("artist_name", "")).lower() == artist_filter.lower()
+                ]
+        else:
+            tracks = []
+            error = _format_api_error(resp)
+
+    playlists_resp = requests.get(
+        f"{MUSIC_API_BASE}/playlists/", headers=_auth_headers(request), timeout=10
+    )
+    playlists = _extract_list(playlists_resp)
+
+    return render(
+        request,
+        "all_songs.html",
+        {
+            "profile": profile,
+            "q": q,
+            "artist_filter": artist_filter,
+            "tracks": tracks,
+            "playlists": playlists,
+            "now_playing": request.session.get("now_playing"),
+            "should_autoplay": request.session.pop("should_autoplay", False),
+            "error": error,
         },
     )
