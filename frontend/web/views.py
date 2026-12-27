@@ -1,5 +1,6 @@
 from django.shortcuts import redirect, render
 import requests
+from django.http import JsonResponse
 
 AUTH_API_BASE = "http://127.0.0.1:8000/api/auth"
 MUSIC_API_BASE = "http://127.0.0.1:8000/api/music"
@@ -162,13 +163,42 @@ def music_dashboard_view(request):
     if not request.session.get("access_token"):
         return redirect("auth")
 
+    message = None
+    error = None
+
+    if request.method == "POST" and request.POST.get("action") == "update_profile":
+        username = request.POST.get("username", "").strip()
+        data = {"username": username} if username else {}
+        files = {}
+        uploaded_pic = request.FILES.get("profile_pic")
+        if uploaded_pic:
+            files["profile_pic"] = (
+                uploaded_pic.name,
+                uploaded_pic.read(),
+                uploaded_pic.content_type or "application/octet-stream",
+            )
+
+        resp = requests.patch(
+            f"{AUTH_API_BASE}/profile/",
+            data=data,
+            files=files or None,
+            headers=_auth_headers(request),
+            timeout=10,
+        )
+        if resp.status_code in (200, 202):
+            request.session["profile_updated_msg"] = "Profile updated."
+            return redirect("music_dashboard")
+        error = _format_api_error(resp)
+
     profile, err_resp = _get_profile(request)
     if err_resp is not None:
         request.session.flush()
         return redirect("auth")
 
+    if not message:
+        message = request.session.pop("profile_updated_msg", None)
+
     q = request.GET.get("q", "").strip()
-    error = None
     search_data = None
 
     if q:
@@ -215,6 +245,19 @@ def music_dashboard_view(request):
     )
     playlists = _extract_list(playlists_resp)
 
+    now_playing = request.session.get("now_playing")
+    if isinstance(now_playing, dict):
+        audio_url = (
+            now_playing.get("audio_url")
+            or now_playing.get("audio_file_url")
+            or now_playing.get("audio")
+            or ""
+        ).strip()
+        if audio_url and audio_url.startswith("/"):
+            audio_url = f"http://127.0.0.1:8000{audio_url}"
+        now_playing = {**now_playing, "audio_url": audio_url}
+        request.session["now_playing"] = now_playing
+
     return render(
         request,
         "dashboard.html",
@@ -225,14 +268,17 @@ def music_dashboard_view(request):
             "artists": artists,
             "playlists": playlists,
             "search_data": search_data,
-            "now_playing": request.session.get("now_playing"),
+            "now_playing": now_playing,
             "should_autoplay": request.session.pop("should_autoplay", False),
+            "message": message,
             "error": error,
         },
     )
 
 def play_track_view(request, track_id):
     if not request.session.get("access_token"):
+        if request.headers.get("x-requested-with") == "XMLHttpRequest":
+            return JsonResponse({"detail": "Unauthorized"}, status=401)
         return redirect("auth")
 
     if request.method == "POST":
@@ -242,11 +288,38 @@ def play_track_view(request, track_id):
             timeout=10,
         )
         if resp.status_code == 200:
-           request.session["now_playing"] = resp.json()
-           request.session["should_autoplay"] = True
+            track = resp.json()
+            audio_url = (
+                track.get("audio_url")
+                or track.get("audio_file_url")
+                or track.get("audio")
+                or ""
+            ).strip()
+            if audio_url and audio_url.startswith("/"):
+                audio_url = f"http://127.0.0.1:8000{audio_url}"
+            track["audio_url"] = audio_url
+
+            cover_url = (
+                track.get("cover_url")
+                or track.get("cover_image_url")
+                or track.get("cover_image")
+                or ""
+            ).strip()
+            if cover_url and cover_url.startswith("/"):
+                cover_url = f"http://127.0.0.1:8000{cover_url}"
+            track["cover_url"] = cover_url
+
+            request.session["now_playing"] = track
+            request.session["should_autoplay"] = True
+
+            wants_json = (
+                request.headers.get("x-requested-with") == "XMLHttpRequest"
+                or "application/json" in request.headers.get("accept", "")
+            )
+            if wants_json:
+                return JsonResponse({"track": track})
 
     return redirect(request.META.get("HTTP_REFERER") or "music_dashboard")
-
 
 def toggle_like_view(request, track_id):
     if not request.session.get("access_token"):
@@ -260,6 +333,34 @@ def toggle_like_view(request, track_id):
         )
 
     return redirect(request.META.get("HTTP_REFERER") or "music_dashboard")
+
+
+def _normalize_now_playing(request):
+    now_playing = request.session.get("now_playing")
+    if not isinstance(now_playing, dict):
+        return None
+
+    audio_url = (
+        now_playing.get("audio_url")
+        or now_playing.get("audio_file_url")
+        or now_playing.get("audio")
+        or ""
+    ).strip()
+    if audio_url and audio_url.startswith("/"):
+        audio_url = f"http://127.0.0.1:8000{audio_url}"
+
+    cover_url = (
+        now_playing.get("cover_url")
+        or now_playing.get("cover_image_url")
+        or now_playing.get("cover_image")
+        or ""
+    ).strip()
+    if cover_url and cover_url.startswith("/"):
+        cover_url = f"http://127.0.0.1:8000{cover_url}"
+
+    normalized = {**now_playing, "audio_url": audio_url, "cover_url": cover_url}
+    request.session["now_playing"] = normalized
+    return normalized
 
 
 def liked_songs_view(request):
@@ -285,7 +386,7 @@ def liked_songs_view(request):
         {
             "profile": profile,
             "liked_items": liked_items,
-            "now_playing": request.session.get("now_playing"),
+            "now_playing": _normalize_now_playing(request),
             "should_autoplay": request.session.pop("should_autoplay", False),
             "error": error,
         },
@@ -410,12 +511,13 @@ def playlists_view(request, playlist_id=None):
             "playlists": playlists,
             "selected_playlist": selected_playlist,
             "all_tracks": all_tracks,
-            "now_playing": request.session.get("now_playing"),
+            "now_playing": _normalize_now_playing(request),
             "should_autoplay": request.session.pop("should_autoplay", False),
             "error": error,
             "message": message,
         },
     )
+
 
 def all_songs_view(request):
     if not request.session.get("access_token"):
@@ -462,10 +564,36 @@ def all_songs_view(request):
             tracks = []
             error = _format_api_error(resp)
 
+    artist_name = None
+    if artist_filter:
+        if tracks:
+            artist_name = tracks[0].get("artist_name")
+        if not artist_name:
+            artist_resp = requests.get(
+                f"{MUSIC_API_BASE}/artists/{artist_filter}/",
+                headers=_auth_headers(request),
+                timeout=10,
+            )
+            if artist_resp.status_code == 200:
+                artist_name = artist_resp.json().get("name")
+
     playlists_resp = requests.get(
         f"{MUSIC_API_BASE}/playlists/", headers=_auth_headers(request), timeout=10
     )
     playlists = _extract_list(playlists_resp)
+
+    now_playing = request.session.get("now_playing")
+    if isinstance(now_playing, dict):
+        audio_url = (
+            now_playing.get("audio_url")
+            or now_playing.get("audio_file_url")
+            or now_playing.get("audio")
+            or ""
+        ).strip()
+        if audio_url and audio_url.startswith("/"):
+            audio_url = f"http://127.0.0.1:8000{audio_url}"
+        now_playing = {**now_playing, "audio_url": audio_url}
+        request.session["now_playing"] = now_playing
 
     return render(
         request,
@@ -474,9 +602,10 @@ def all_songs_view(request):
             "profile": profile,
             "q": q,
             "artist_filter": artist_filter,
+            "artist_name": artist_name,
             "tracks": tracks,
             "playlists": playlists,
-            "now_playing": request.session.get("now_playing"),
+            "now_playing": now_playing,
             "should_autoplay": request.session.pop("should_autoplay", False),
             "error": error,
         },

@@ -66,12 +66,17 @@ class TrackPlayView(APIView):
             track = track
         ).exists()
 
+        cover_url = None
+        if track.cover_image:
+            cover_url = request.build_absolute_uri(track.cover_image.url)
+
         return Response(
             {
                 "id" : track.id,
                 "title": track.title,
                 "artist_name": track.artist.name,
                 "audio_url": audio_url,
+                "cover_url": cover_url,
                 "play_count": track.play_count,
                 "is_liked": is_liked
             }
