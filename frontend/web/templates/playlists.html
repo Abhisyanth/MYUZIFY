@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>MYUZIFY — Playlists</title>
+  <title>MYUZIFY</title>
   <style>
     :root {
       --bg-black: #000000;
@@ -10,7 +10,7 @@
       --bg-card: #0c111c;
       --border: #151c2c;
       --royal: #12085b;
-      --royal-bright: #2563eb;
+      --royal-bright: #3225eb;
       --glow: rgba(29, 78, 216, 0.34);
       --text: #ffffff;
       --muted: #a1a8b3;
@@ -37,24 +37,124 @@
       justify-content: space-between;
       overflow-y: auto;
     }
-    .brand { margin: 0 0 16px; font-size: 22px; letter-spacing: 0.04em; }
-    .nav a {
-      display: block; color: var(--muted); text-decoration: none;
-      padding: 9px 12px; border-radius: 8px; margin-bottom: 4px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 18px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text);
     }
-    .nav a:hover { background: var(--bg-card); color: var(--text); }
-    .nav a.active { background: var(--royal); color: var(--text); }
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--royal-bright);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(3, 56, 227, 0.35);
+    }
+    .brand-badge svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+    }
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+    .nav a svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+    }
+    .nav a.nav-icon-white svg {
+      color: #ffffff;
+    }
+    .nav a:hover {
+      background: var(--bg-card);
+      color: var(--text);
+    }
+    .nav a.active {
+      background: var(--royal);
+      color: var(--text);
+    }
 
     main { overflow-y: auto; }
     .topbar {
-      position: sticky; top: 0; z-index: 10;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px;
-      background: rgba(0, 0, 0, 0.88); border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 24px;
+      background: rgba(0, 0, 0, 0.88);
+      border-bottom: 1px solid var(--border);
     }
-    .topbar-left { display: flex; align-items: center; gap: 12px; }
-    .arrows button {
-      width: 32px; height: 32px; border-radius: 50%;
-      border: 1px solid var(--border); background: var(--bg-card); color: var(--text); cursor: pointer;
+    .search-form {
+      flex: 1;
+      max-width: 460px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #141923;
+      border: 1px solid #263042;
+      border-radius: 10px;
+      padding: 8px 12px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .search-form:focus-within {
+      background: #18202c;
+      border-color: rgba(59, 130, 246, 0.7);
+    }
+    .search-icon {
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+    }
+    .search-form input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .search-form input::placeholder {
+      color: var(--muted);
+    }
+    .clear-btn {
+      border: none;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+    }
+    .clear-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.14);
     }
 
     .hero {
@@ -241,24 +341,45 @@
 <body>
   <aside>
     <div>
-      <h2 class="brand">MYUZIFY</h2>
+      <h2 class="brand">
+        <span class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13" />
+            <circle cx="6" cy="18" r="3" />
+            <circle cx="18" cy="16" r="3" />
+          </svg>
+        </span>
+        <span>MYUZIFY</span>
+      </h2>
       <div class="nav">
-        <a href="{% url 'music_dashboard' %}">Home</a>
-        <a class="active" href="{% url 'playlists' %}">Playlists</a>
-      </div>
-    </div>
+        <a href="{% url 'music_dashboard' %}">
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
+          </svg>
+          <span>Home</span>
+        </a>
+        <a class="active nav-icon-white" href="{% url 'playlists' %}">
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="5 5 12 12 5 19 5 5" />
+            <polygon points="12 5 19 12 12 19 12 5" />
+            <line x1="21" y1="5" x2="21" y2="19" />
+          </svg>
+          <span>Playlists</span>
+        </a>
+        </div>
   </aside>
 
   <main>
     <div class="topbar">
-      <div class="topbar-left">
-        <div class="arrows">
-          <button type="button" onclick="history.back()" aria-label="Back">&lt;</button>
-          <button type="button" onclick="history.forward()" aria-label="Forward">&gt;</button>
-        </div>
-        <span class="muted">Library / Playlists</span>
-      </div>
-    </div>
+    <form class="search-form" action="{% url 'music_dashboard' %}" method="get">
+      <svg class="search-icon" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </svg>
+      <input id="searchInput" type="search" name="q" value="{{ q|default:'' }}" placeholder="Search artists, songs, playlists..." />
+      {% if q %}<a class="clear-btn" href="{% url 'music_dashboard' %}">Clear</a>{% endif %}
+    </form>
+  </div>
 
     <section class="hero">
       <h1>Playlists</h1>
@@ -610,6 +731,60 @@
           syncPlayIcon();
         });
       }
+      const SEEK_STEP_SEC = 10;
+
+      function seekBySeconds(deltaSec) {
+        const audio = document.getElementById("myuzifyAudio");
+        if (!audio) return;
+
+        const src = audio.currentSrc || audio.getAttribute("src") || currentTrack.audio_url || "";
+        if (!src) return;
+
+        const hasDur = Number.isFinite(audio.duration) && audio.duration > 0;
+        const maxDur = hasDur ? Math.max(0, audio.duration - 0.25) : Infinity;
+        const target = Math.max(0, Math.min(maxDur, (audio.currentTime || 0) + deltaSec));
+
+        const applyTarget = () => {
+          const durNow = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+          const clamped = durNow > 0
+            ? Math.max(0, Math.min(durNow - 0.25, target))
+            : Math.max(0, target);
+
+          try {
+            audio.currentTime = clamped;
+          } catch {}
+
+          const curEl = document.getElementById("curTime");
+          const durEl = document.getElementById("durTime");
+          if (curEl) curEl.textContent = fmtTime(clamped);
+          if (durEl && durNow > 0) durEl.textContent = fmtTime(durNow);
+          if (durNow > 0) paintSeekBar((clamped / durNow) * 100);
+          writeSyncState();
+        };
+
+        if (audio.readyState >= 1) {
+          applyTarget();
+        } else {
+          audio.addEventListener("loadedmetadata", applyTarget, { once: true });
+          audio.load();
+        }
+      }
+
+      document.addEventListener("click", (e) => {
+        const prev = e.target.closest("#prevTrackBtn");
+        if (prev) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          seekBySeconds(-SEEK_STEP_SEC);
+          return;
+        }
+        const next = e.target.closest("#nextTrackBtn");
+        if (next) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          seekBySeconds(SEEK_STEP_SEC);
+        }
+      }, true);
 
       function bindSeekEvents(bar) {
         if (!bar || bar.dataset.bound === "1") return;
