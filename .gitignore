@@ -10,3 +10,4 @@ __pycache__/
 .vscode/
 frontend/.vscode/
 progress/
+frontend/
