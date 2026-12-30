@@ -43,7 +43,8 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework_simplejwt',
     'accounts.apps.AccountsConfig',
-    'music'
+    'music',
+    'drf_spectacular'
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -99,6 +100,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticated",
     ),
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
 SIMPLE_JWT = {
@@ -136,6 +138,12 @@ TIME_ZONE = 'UTC'
 USE_I18N = True
 
 USE_TZ = True
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "MusicStream API",
+    "DESCRIPTION": "REST API for music streaming, track discovery, likes, and playlists.",
+    "VERSION": "1.0.0",
+}
 
 
 # Static files (CSS, JavaScript, Images)
